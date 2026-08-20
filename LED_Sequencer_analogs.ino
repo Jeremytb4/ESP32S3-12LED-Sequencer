@@ -3,7 +3,7 @@
  * Controls 12 LEDs with serial input control and analogue inputs
  * 
  * GPIO Pin Mapping (adjustable based on your hardware):
- * LED 1-12: GPIO 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11
+ * LED 1-12: GPIO 16,17,18,19,20,21,40,41,42,45,46,47
  * Analogue inputs:
  *   Revs  -> REV_PIN (mapped 0..6000)
  *   Prop  -> PROP_PIN (mapped 0..6000)
@@ -16,7 +16,7 @@
 
 // LED Pin Definitions
 const int NUM_LEDS = 12;
-const int ledPins[NUM_LEDS] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+const int ledPins[NUM_LEDS] = {16, 17, 18, 19, 20, 21, 40, 41, 42, 45, 46, 47};
 
 // Analogue input pin definitions (adjust as needed for your board)
 const int REV_PIN = 34;   // Revs analog input (change if it conflicts)
@@ -124,7 +124,7 @@ void computeInputFromAnalogs() {
   int rawProp = analogRead(PROP_PIN);
   
   // Map ADC readings to the 0..ANALOG_MAX range
-  // Use float mapping for accuracy
+n  // Use float mapping for accuracy
   float revs = ((float)rawRevs / (float)ADC_MAX) * (float)ANALOG_MAX;
   float prop = ((float)rawProp / (float)ADC_MAX) * (float)ANALOG_MAX;
   
