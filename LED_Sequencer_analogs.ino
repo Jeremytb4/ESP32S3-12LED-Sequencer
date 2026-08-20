@@ -37,10 +37,10 @@ void setup() {
   Serial.begin(115200);
   delay(1000);
   
-  // Initialize all LED pins as outputs
+  // Initialize all LED pins as outputs (active low - set HIGH to turn off)
   for (int i = 0; i < NUM_LEDS; i++) {
     pinMode(ledPins[i], OUTPUT);
-    digitalWrite(ledPins[i], LOW);
+    digitalWrite(ledPins[i], HIGH);  // Active low: HIGH = OFF
   }
 
   // Configure analog pins as inputs (ESP32 analog pins are input by default)
@@ -124,7 +124,7 @@ void computeInputFromAnalogs() {
   int rawProp = analogRead(PROP_PIN);
   
   // Map ADC readings to the 0..ANALOG_MAX range
-n  // Use float mapping for accuracy
+  // Use float mapping for accuracy
   float revs = ((float)rawRevs / (float)ADC_MAX) * (float)ANALOG_MAX;
   float prop = ((float)rawProp / (float)ADC_MAX) * (float)ANALOG_MAX;
   
@@ -153,23 +153,23 @@ n  // Use float mapping for accuracy
   // Serial.print(" Input: "); Serial.println(inputValue, 3);
 }
 
-// Update LED display - only one LED on at a time
+// Update LED display - only one LED on at a time (active low)
 void updateLeds() {
   allLedsOff();
   
-  // Light up only the active LED
-  digitalWrite(ledPins[activeLed], HIGH);
+  // Light up only the active LED (active low: set LOW to turn ON)
+  digitalWrite(ledPins[activeLed], LOW);
 }
 
 // Utility functions
 void allLedsOff() {
   for (int i = 0; i < NUM_LEDS; i++) {
-    digitalWrite(ledPins[i], LOW);
+    digitalWrite(ledPins[i], HIGH);  // Active low: HIGH = OFF
   }
 }
 
 void allLedsOn() {
   for (int i = 0; i < NUM_LEDS; i++) {
-    digitalWrite(ledPins[i], HIGH);
+    digitalWrite(ledPins[i], LOW);  // Active low: LOW = ON
   }
 }
