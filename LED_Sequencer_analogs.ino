@@ -31,6 +31,7 @@ char serialInput[10];
 int inputIndex = 0;
 float inputValue = 0.0; // Range: 0.00 to 5.00
 int activeLed = 0; // Which LED is currently on (0-11)
+bool useSerialInput = false; // Flag to use serial input instead of analog
 
 void setup() {
   // Initialize serial
@@ -63,22 +64,21 @@ void loop() {
       if (inputIndex > 0) {
         serialInput[inputIndex] = '\0'; // Null terminate the string
         processSerialInput();
+        useSerialInput = true; // Use serial input mode
         inputIndex = 0; // Reset for next input
       }
       Serial.println();
-      return;
     }
-    
-    // Handle valid characters (digits and decimal point)
-    if ((inChar >= '0' && inChar <= '9') || inChar == '.') {
+    else if ((inChar >= '0' && inChar <= '9') || inChar == '.') {
+      // Handle valid characters (digits and decimal point)
       if (inputIndex < 9) { // Leave room for null terminator
         serialInput[inputIndex] = inChar;
         inputIndex++;
         Serial.print(inChar); // Echo input
       }
     }
-    // Handle backspace
     else if (inChar == '\b' || inChar == 127) {
+      // Handle backspace
       if (inputIndex > 0) {
         inputIndex--;
         Serial.print("\b \b");
@@ -86,8 +86,10 @@ void loop() {
     }
   }
   
-  // Read analog inputs and compute inputValue from Revs/Prop
-  computeInputFromAnalogs();
+  // If no serial input received, use analog inputs
+  if (!useSerialInput) {
+    computeInputFromAnalogs();
+  }
 
   // Update LED display based on current input value
   updateLeds();
