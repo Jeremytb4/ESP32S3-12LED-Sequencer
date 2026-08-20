@@ -1,19 +1,21 @@
 /*
- * ESP32S3 12 LED Sequencer
+ * ESP32S3 12 LED Sequencer (active LOW)
  * Controls 12 LEDs with serial input control
  * 
  * GPIO Pin Mapping (adjustable based on your hardware):
- * LED 1-12: GPIO 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11
+ * LED 1-12: GPIO 16,17,18,19,20,21,40,41,42,45,46,47
  * 
  * Serial Input Format: XX.XX (two decimal places)
  * Example: 5.00 = 1st LED on
  *          4.58 = 2nd LED on
  *          0.00 = 12th LED on
+ * 
+ * Note: LEDs are active LOW (pin LOW = LED on, pin HIGH = LED off)
  */
 
 // LED Pin Definitions
 const int NUM_LEDS = 12;
-const int ledPins[NUM_LEDS] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+const int ledPins[NUM_LEDS] = {16, 17, 18, 19, 20, 21, 40, 41, 42, 45, 46, 47};
 
 // Serial input variables
 char serialInput[10];
@@ -26,13 +28,13 @@ void setup() {
   Serial.begin(115200);
   delay(1000);
   
-  // Initialize all LED pins as outputs
+  // Initialize all LED pins as outputs and set them HIGH (off for active LOW)
   for (int i = 0; i < NUM_LEDS; i++) {
     pinMode(ledPins[i], OUTPUT);
-    digitalWrite(ledPins[i], LOW);
+    digitalWrite(ledPins[i], HIGH); // Ensure off (active LOW)
   }
   
-  Serial.println("ESP32S3 12 LED Sequencer Started");
+  Serial.println("ESP32S3 12 LED Sequencer Started (active LOW)");
   Serial.println("Send values as XX.XX (example: 5.00, 2.50, 0.00)");
   Serial.println("5.00 = 1st LED on | 0.00 = 12th LED on");
   Serial.print("Enter value: ");
@@ -99,23 +101,23 @@ void processSerialInput() {
   Serial.print("Enter value: ");
 }
 
-// Update LED display - only one LED on at a time
+// Update LED display - only one LED on at a time (active LOW)
 void updateLeds() {
   allLedsOff();
   
-  // Light up only the active LED
-  digitalWrite(ledPins[activeLed], HIGH);
+  // Light up only the active LED (LOW = on)
+  digitalWrite(ledPins[activeLed], LOW);
 }
 
 // Utility functions
 void allLedsOff() {
   for (int i = 0; i < NUM_LEDS; i++) {
-    digitalWrite(ledPins[i], LOW);
+    digitalWrite(ledPins[i], HIGH); // HIGH = off (active LOW)
   }
 }
 
 void allLedsOn() {
   for (int i = 0; i < NUM_LEDS; i++) {
-    digitalWrite(ledPins[i], HIGH);
+    digitalWrite(ledPins[i], LOW); // LOW = on (active LOW)
   }
 }
