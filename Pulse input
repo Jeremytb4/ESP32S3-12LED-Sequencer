@@ -34,7 +34,7 @@ float revHz = 0.0f;
 float propHz = 0.0f;
 
 // Sampling window (ms) used to compute frequency; keep in sync with loop delay
-const unsigned long SAMPLE_MS = 200; // 200 ms window -> 5 Hz resolution
+const unsigned long SAMPLE_MS = 1000; // 1 second window -> 1 Hz resolution
 
 void IRAM_ATTR revISR() {
   revPulseCount++;
