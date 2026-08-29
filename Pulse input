@@ -1,12 +1,12 @@
 /*
  * ESP32S3 12 LED Sequencer (pulse-frequency inputs)
- * Controls 12 LEDs with pulsed inputs (0..100 Hz) and prints measured frequencies via Serial
+ * Controls 12 LEDs with pulsed inputs (Revs: 0..200 pulses/s, Prop: 0..100 pulses/s) and prints measured frequencies via Serial
  *
  * GPIO Pin Mapping (adjustable based on your hardware):
  * LED 1-12: GPIO 16,17,18,19,20,21,40,41,42,45,46,47
  * Pulse inputs (use GPIOs that support interrupts):
- *   Revs  -> REV_PIN (0..100 Hz)
- *   Prop  -> PROP_PIN (0..100 Hz)
+ *   Revs  -> REV_PIN (0..200 pulses/s) -- divide pulses by 2 to get rev Hz
+ *   Prop  -> PROP_PIN (0..100 pulses/s)  -- pulses == Hz
  *
  * Serial output: prints raw pulse counts, computed Hz, inputValue (ratio), and active LED
  */
@@ -106,12 +106,17 @@ void computeInputFromPulses() {
   rawProp = propCount;
 
   // Compute frequency in Hz based on the SAMPLE_MS sampling window
+  // revCount is pulses per SAMPLE_MS; for SAMPLE_MS==1000 this is pulses per second
   revHz = ((float)revCount) * (1000.0f / (float)SAMPLE_MS);
-  propHz = ((float)propCount) * (1000.0f / (float)SAMPLE_MS);
+  // Revs sensor produces 0..200 pulses/s; divide by 2 to get revolutions per second (Hz)
+  revHz = revHz / 2.0f;
 
-  // Constrain measured frequencies to expected 0..100 Hz
+  propHz = ((float)propCount) * (1000.0f / (float)SAMPLE_MS);
+  // prop sensor: pulses == Hz (0..100)
+
+  // Constrain measured frequencies to expected ranges
   if (revHz < 0.0f) revHz = 0.0f;
-  if (revHz > 100.0f) revHz = 100.0f;
+  if (revHz > 100.0f) revHz = 100.0f; // after dividing pulses by 2, max expected is 100 Hz
   if (propHz < 0.0f) propHz = 0.0f;
   if (propHz > 100.0f) propHz = 100.0f;
 
